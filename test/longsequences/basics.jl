@@ -146,6 +146,19 @@ end
 end
 
 @testset "Copyto! data" begin
+    @testset "String copying preserves surrounding symbols" begin
+        for T in (LongDNA{2}, LongDNA{4}, LongRNA{2}, LongRNA{4}, LongAA)
+            for len in (0, 1, 16, 17, 32, 33), offset in (0, 1, 17)
+                for src in ("G"^len, SubString("X" * "G"^len * "X", 2:len+1))
+                    seq = T("C"^64)
+                    dst = iszero(offset) ? seq : view(seq, offset+1:offset+len+1)
+                    @test copyto!(dst, src) === dst
+                    @test String(seq) == "C"^offset * "G"^len * "C"^(64-offset-len)
+                end
+            end
+        end
+    end
+
     function test_twoarg_copyto!(seq, src)
         copyto!(seq, src)
         @test String(src[1:length(src)]) == String(src)
