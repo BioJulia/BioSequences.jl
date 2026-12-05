@@ -208,11 +208,8 @@ function Base.copyto!(dst::SeqOrView{A}, src::SeqLike) where {A <: Alphabet}
 end
 
 # Specialized method to avoid O(N) length call for string-like src
-function Base.copyto!(dst::SeqOrView{<:Alphabet}, src::ASCIILike, ::AsciiAlphabet)
-    len = ncodeunits(src)
-    @boundscheck checkbounds(dst, 1:len)
-    encode_chunks!(dst, 1, codeunits(src), 1, len)
-    return dst
+function Base.copyto!(dst::SeqOrView{<:Alphabet}, src::ASCIILike, C::AsciiAlphabet)
+    return copyto!(dst, 1, codeunits(src), 1, ncodeunits(src), C)
 end
 
 function Base.copyto!(dst::SeqOrView{<:Alphabet}, src::SeqLike, C::AlphabetCode)
