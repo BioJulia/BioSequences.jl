@@ -138,6 +138,12 @@ sequence, so you get a modified copy, and don't alter the original sequence.
 Such methods are named the same, but without the exclamation mark.
 E.g. `reverse` instead of `reverse!`, and `ungap` instead of `ungap!`.
 
+#### Converting sequences to a matrix
+
+```@docs
+seqmatrix
+```
+
 #### Translation
 
 Translation is a slightly more complex transformation for RNA sequences, and so
