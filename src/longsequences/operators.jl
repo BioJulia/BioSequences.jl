@@ -3,47 +3,33 @@
 # -------------------
 
 """
-    seqmatrix(vseq::AbstractVector{BioSequence{A}}, major::Symbol) where {A<:Alphabet}
+    seqmatrix(vseq::AbstractVector{LongSequence{A}}, major::Symbol) where {A<:Alphabet}
 
-Construct a matrix of nucleotides or amino acids from a vector of `BioSequence`s.
+Construct a matrix of nucleotides or amino acids from a nonempty vector of
+equal-length sequences. The `major` argument determines the layout.
 
-If the parameter `major` is set to `:site`, the matrix is created such that one
-nucleotide from each sequence is placed in each column, i.e. the matrix is laid
-out in site-major order.
-This means that iteration over one position of many sequences is efficient,
-as Julia arrays are laid out in column-major order.
+- `:site` puts the symbols at the same position across sequences in one column.
+- `:seq` puts each sequence in one column.
 
-If the parameter `major` is set to `:seq`, the matrix is created such that each
-sequence is placed in one column, i.e. the matrix is laid out in sequence-major
-order.
-This means that iteration across each sequence in turn is efficient,
-as Julia arrays are laid out in column-major order.
+Julia stores matrices in column-major order, so choose the layout that places
+symbols you iterate over together in the same column.
 
 # Examples
-```julia
-julia> seqs = [dna"AAA", dna"TTT", dna"CCC", dna"GGG"]
-4-element Array{BioSequences.BioSequence{BioSequences.DNAAlphabet{4}},1}:
- 3nt DNA Sequence:
-AAA
- 3nt DNA Sequence:
-TTT
- 3nt DNA Sequence:
-CCC
- 3nt DNA Sequence:
-GGG
+```jldoctest
+julia> seqs = [dna"AAA", dna"TTT", dna"CCC", dna"GGG"];
 
 julia> seqmatrix(seqs, :site)
-4x3 Array{BioSequences.DNA,2}:
+4×3 Matrix{DNA}:
  DNA_A  DNA_A  DNA_A
  DNA_T  DNA_T  DNA_T
  DNA_C  DNA_C  DNA_C
  DNA_G  DNA_G  DNA_G
 
- julia> seqmatrix(seqs, :seq)
- 3x4 Array{BioSequences.DNA,2}:
-  DNA_A  DNA_T  DNA_C  DNA_G
-  DNA_A  DNA_T  DNA_C  DNA_G
-  DNA_A  DNA_T  DNA_C  DNA_G
+julia> seqmatrix(seqs, :seq)
+3×4 Matrix{DNA}:
+ DNA_A  DNA_T  DNA_C  DNA_G
+ DNA_A  DNA_T  DNA_C  DNA_G
+ DNA_A  DNA_T  DNA_C  DNA_G
 ```
 """
 function seqmatrix(vseq::AbstractVector{LongSequence{A}}, major::Symbol) where {A<:Alphabet}
@@ -71,44 +57,25 @@ function seqmatrix(vseq::AbstractVector{LongSequence{A}}, major::Symbol) where {
 end
 
 """
-    seqmatrix(::Type{T}, vseq::AbstractVector{BioSequence{A}}, major::Symbol) where {T,A<:Alphabet}
+    seqmatrix(::Type{T}, vseq::AbstractVector{LongSequence{A}}, major::Symbol) where {T,A<:Alphabet}
 
-Construct a matrix of `T` from a vector of `BioSequence`s.
-
-If the parameter `major` is set to `:site`, the matrix is created such that one
-nucleotide from each sequence is placed in each column, i.e. the matrix is laid
-out in site-major order.
-This means that iteration over one position of many sequences is efficient,
-as Julia arrays are laid out in column-major order.
-
-If the parameter `major` is set to `:seq`, the matrix is created such that each
-sequence is placed in one column, i.e. the matrix is laid out in sequence-major
-order.
-This means that iteration across each sequence in turn is efficient,
-as Julia arrays are laid out in column-major order.
+Construct a `Matrix{T}` by converting each symbol's `UInt8` encoding to `T`.
+As in `seqmatrix(vseq, major)`, use `:site` for one column per site or
+`:seq` for one column per sequence.
 
 # Examples
-```julia
-julia> seqs = [dna"AAA", dna"TTT", dna"CCC", dna"GGG"]
-4-element Array{BioSequences.BioSequence{BioSequences.DNAAlphabet{4}},1}:
- 3nt DNA Sequence:
-AAA
- 3nt DNA Sequence:
-TTT
- 3nt DNA Sequence:
-CCC
- 3nt DNA Sequence:
-GGG
+```jldoctest
+julia> seqs = [dna"AAA", dna"TTT", dna"CCC", dna"GGG"];
 
-julia> seqmatrix(seqs, :site, UInt8)
-4×3 Array{UInt8,2}:
+julia> seqmatrix(UInt8, seqs, :site)
+4×3 Matrix{UInt8}:
  0x01  0x01  0x01
  0x08  0x08  0x08
  0x02  0x02  0x02
  0x04  0x04  0x04
 
-julia> seqmatrix(seqs, :seq, UInt8)
-3×4 Array{UInt8,2}:
+julia> seqmatrix(UInt8, seqs, :seq)
+3×4 Matrix{UInt8}:
  0x01  0x08  0x02  0x04
  0x01  0x08  0x02  0x04
  0x01  0x08  0x02  0x04
